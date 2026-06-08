@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.h5
+*.pt
+*.pth 
+*.pkl 
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Large files
+*.dll
+*.lib
+
+# Datasets and models
+data/processed/
+*.csv
+*.tsv
+*.xlsx
+*.pickle
+*.joblib
+
+# Django
+*.sqlite3
+*.log
+*.pot
+*.pyc
+db.sqlite3
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

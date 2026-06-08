@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Movie Sentiment Analyzer - Multi-Version A/B Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        .version-selector {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .version-selector label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .version-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .version-option {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .version-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .version-option input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        .version-option.selected {
+            border-color: #667eea;
+            background: #667eea10;
+        }
+
+        .version-details {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .clear-btn {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .clear-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .emoji-display {
+            text-align: center;
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .sentiment-label {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .sentiment-label.positive {
+            color: #28a745;
+        }
+
+        .sentiment-label.negative {
+            color: #dc3545;
+        }
+
+        .model-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .confidence-bar {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .detail-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .sample-reviews {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .sample-reviews h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .sample-btn {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid #667eea;
+            border-radius: 5px;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .sample-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .ab-test-badge {
+            background: #ffc107;
+            color: #333;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Movie Sentiment Analyzer</h1>
+        <p class="subtitle">Powered by Deep Learning with A/B Testing <span class="ab-test-badge">3 MODEL VERSIONS</span></p>
+
+        <div class="info-box">
+            <strong>ℹ️ A/B Testing Enabled:</strong> Our system automatically tests 3 different model versions to find the best one. You can also manually select a specific version below!
+        </div>
+
+        <div class="version-selector">
+            <label>🔧 Select Model Version (or let A/B testing choose):</label>
+            <div class="version-options">
+                <div class="version-option selected" onclick="selectVersion('auto')">
+                    <input type="radio" name="version" value="auto" checked>
+                    <strong>🎲 Auto (A/B Test)</strong>
+                    <div class="version-details">Let the system choose randomly</div>
+                </div>
+                <div class="version-option" onclick="selectVersion('v1.0')">
+                    <input type="radio" name="version" value="v1.0">
+                    <strong>v1.0 - Balanced</strong>
+                    <div class="version-details">86% accuracy, 80ms, 2 layers</div>
+                </div>
+                <div class="version-option" onclick="selectVersion('v1.1')">
+                    <input type="radio" name="version" value="v1.1">
+                    <strong>⚡ v1.1 - Speed</strong>
+                    <div class="version-details">83% accuracy, 40ms, 1 layer</div>
+                </div>
+                <div class="version-option" onclick="selectVersion('v2.0')">
+                    <input type="radio" name="version" value="v2.0">
+                    <strong>🎯 v2.0 - Accuracy</strong>
+                    <div class="version-details">89% accuracy, 85ms, 2 layers</div>
+                </div>
+            </div>
+        </div>
+
+        <textarea id="reviewInput" placeholder="Type your movie review here...
+
+For example:
+- 'This movie was absolutely incredible! The acting was superb and the plot kept me on the edge of my seat.'
+- 'Waste of time. Poor acting, predictable storyline. I want my money back.'"></textarea>
+
+        <div class="button-container">
+            <button class="analyze-btn" onclick="analyzeSentiment()">
+                🔍 Analyze Sentiment
+            </button>
+            <button class="clear-btn" onclick="clearAll()">
+                🗑️ Clear
+            </button>
+        </div>
+
+        <div class="sample-reviews">
+            <h3>📝 Try sample reviews:</h3>
+            <button class="sample-btn" onclick="useSample(0)">Positive Example</button>
+            <button class="sample-btn" onclick="useSample(1)">Negative Example</button>
+            <button class="sample-btn" onclick="useSample(2)">Mixed Example</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">Analyzing your review...</p>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="model-badge" id="modelBadge"></div>
+            <div class="emoji-display" id="emoji"></div>
+            <div class="sentiment-label" id="sentimentLabel"></div>
+            
+            <div class="confidence-bar">
+                <div class="confidence-fill" id="confidenceFill">
+                    <span id="confidenceText"></span>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <div class="detail-label">Model Version</div>
+                    <div class="detail-value" id="versionDetail">v1.0</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Confidence</div>
+                    <div class="detail-value" id="confidenceDetail">0%</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Inference Time</div>
+                    <div class="detail-value" id="inferenceTime">0ms</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Word Count</div>
+                    <div class="detail-value" id="wordCount">0</div>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top: 20px;" id="modelInfo"></div>
+        </div>
+
+        <div class="footer">
+            <p>🎓 Deep Learning Project - Academic Year 2025-2026</p>
+            <p>Built with Django + DistilBERT + PyTorch | A/B Testing with 3 Model Versions</p>
+        </div>
+    </div>
+
+    <script>
+        const sampleReviews = [
+            "This movie was absolutely incredible! The cinematography was breathtaking, the acting was superb, and the storyline kept me engaged from start to finish. One of the best films I've seen this year!",
+            "Terrible waste of time and money. The plot was predictable, the acting was wooden, and I fell asleep twice. I want those two hours of my life back. Don't waste your money on this garbage.",
+            "It was okay, I guess. Some parts were interesting but others were boring. The ending was a bit disappointing. Not great, but not terrible either. Just average."
+        ];
+
+        let selectedVersion = 'auto';
+
+        function selectVersion(version) {
+            selectedVersion = version;
+            document.querySelectorAll('.version-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        function useSample(index) {
+            document.getElementById('reviewInput').value = sampleReviews[index];
+        }
+
+        function clearAll() {
+            document.getElementById('reviewInput').value = '';
+            document.getElementById('resultContainer').style.display = 'none';
+        }
+
+        async function analyzeSentiment() {
+            const reviewText = document.getElementById('reviewInput').value.trim();
+
+            if (!reviewText) {
+                alert('❌ Please enter a movie review!');
+                return;
+        }
+
+        if (reviewText.length < 10) {
+            alert('❌ Review is too short! Please write at least 10 characters.');
+            return;
+        }
+
+        // Show loading
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('resultContainer').style.display = 'none';
+
+        try {
+            // Prepare request
+            const requestData = {
+                review: reviewText
+            };
+
+            // Add version if not auto
+            if (selectedVersion !== 'auto') {
+                requestData.version = selectedVersion;
+            }
+
+            // Call API
+            const response = await fetch('/api/predict/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            // Hide loading
+            document.getElementById('loading').style.display = 'none';
+
+            // Display results
+            displayResults(data);
+
+        } catch (error) {
+            document.getElementById('loading').style.display = 'none';
+            alert('❌ Error: ' + error.message);
+            console.error('Error:', error);
+        }
+    }
+
+    function displayResults(data) {
+        const resultContainer = document.getElementById('resultContainer');
+        resultContainer.style.display = 'block';
+
+        // Model badge
+        document.getElementById('modelBadge').textContent = `Model: ${data.model_version}`;
+
+        // Emoji
+        document.getElementById('emoji').textContent = data.emoji;
+
+        // Sentiment label
+        const sentimentLabel = document.getElementById('sentimentLabel');
+        sentimentLabel.textContent = data.sentiment.toUpperCase();
+        sentimentLabel.className = `sentiment-label ${data.sentiment}`;
+
+        // Confidence bar
+        const confidenceFill = document.getElementById('confidenceFill');
+        setTimeout(() => {
+            confidenceFill.style.width = data.confidence + '%';
+            document.getElementById('confidenceText').textContent = data.confidence + '%';
+        }, 100);
+
+        // Details
+        document.getElementById('versionDetail').textContent = data.model_version;
+        document.getElementById('confidenceDetail').textContent = data.confidence + '%';
+        document.getElementById('inferenceTime').textContent = data.inference_time_ms + 'ms';
+        document.getElementById('wordCount').textContent = data.word_count;
+
+        // Model info
+        const modelInfo = data.model_info;
+        document.getElementById('modelInfo').innerHTML = `
+            <strong>📊 Model Details:</strong><br>
+            ${modelInfo.description}<br>
+            <strong>Layers:</strong> ${modelInfo.layers} | 
+            <strong>Hidden Size:</strong> ${modelInfo.hidden_size} | 
+            <strong>Epochs:</strong> ${modelInfo.epochs_trained}<br>
+            <strong>Accuracy:</strong> ${modelInfo.accuracy} | 
+            <strong>Use Case:</strong> ${modelInfo.use_case}
+        `;
+
+        // Scroll to results
+        resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Allow Enter to submit
+    document.getElementById('reviewInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            analyzeSentiment();
+        }
+    });
+</script>
